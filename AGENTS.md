@@ -23,7 +23,7 @@ the account's profile page.
 
 ## Invariants
 
-- The repository has no code and no CI. `just check` is the whole gate.
+- The repository has no CI, and its only code is the hook scripts in `scripts/`. `just check` is the whole gate.
 - Do not add personal identifiers, email addresses, hostnames or tokens to the README.
 
 ## Never
