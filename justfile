@@ -137,3 +137,26 @@ hooks:
 
 # Everything a pull request in this repository must pass.
 check: fmt-check agent-files
+
+# The machine's global Git hook dispatcher calls this. `lefthook install` cannot run
+# there, so fetch the pinned shared hooks when missing and never run without them.
+[private]
+hooks-run hook *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    loaded() {
+        local jobs
+        jobs=$(mise exec -- lefthook dump </dev/null 2>/dev/null) || return 1
+        [[ $jobs == *'name: core-'* && $jobs == *'name: owner-'* ]]
+    }
+    if ! loaded; then
+        # With core.hooksPath set, this downloads the remote and refuses to write hooks.
+        env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_PREFIX \
+            mise exec -- lefthook install </dev/null >/dev/null 2>&1 || true
+        if ! loaded; then
+            printf 'hooks-run: the shared hooks did not load; check access to GitHub, or remove\n' >&2
+            printf '.git/info/lefthook-remotes and retry.\n' >&2
+            exit 1
+        fi
+    fi
+    exec mise exec -- lefthook run --no-auto-install "$@"
