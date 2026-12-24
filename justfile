@@ -159,4 +159,21 @@ hooks-run hook *args:
             exit 1
         fi
     fi
-    exec mise exec -- lefthook run --no-auto-install "$@"
+    if [[ $1 != pre-push ]]; then
+        exec mise exec -- lefthook run --no-auto-install "$@"
+    fi
+    # Lefthook skips every pre-push job when a push adds no new files (moving main back,
+    # deleting it), so the push policy runs here, on the pushed refs, before Lefthook.
+    refs=$(cat)
+    if [[ ${ALLOW_MAIN_PUSH:-} != 1 ]]; then
+        default=$(git symbolic-ref --quiet "refs/remotes/${2:-origin}/HEAD" 2>/dev/null || true)
+        default=refs/heads/${default#"refs/remotes/${2:-origin}/"}
+        while read -r _ oid ref _; do
+            if [[ $oid =~ ^0+$ ]] && [[ $ref == refs/heads/main || $ref == refs/heads/master || $ref == "$default" ]]; then
+                printf 'BLOCKED: refusing to delete %s. Set ALLOW_MAIN_PUSH=1 only for an owner-approved recovery.\n' "$ref" >&2
+                exit 1
+            fi
+        done <<<"$refs"
+    fi
+    mise exec -- just hook-pre-push <<<"$refs"
+    LEFTHOOK_EXCLUDE=core-policy exec mise exec -- lefthook run --no-auto-install "$@" <<<"$refs"
