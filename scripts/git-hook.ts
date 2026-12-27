@@ -1049,7 +1049,7 @@ export function scan(options: Options): number {
           "diff",
           "--cached",
           "--name-only",
-          "--diff-filter=ACMR",
+          "--diff-filter=ACMRT",
           "-z",
         ),
       ).map((name) => Buffer.from(name).toString("hex")),
