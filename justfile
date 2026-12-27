@@ -84,10 +84,6 @@ hook-pre-push:
 pre-push-check:
     just fmt-check
 
-# Refresh the pinned tools when mise.toml changed (post-checkout, post-merge).
-deps-refresh:
-    bun scripts/deps-refresh.ts mise.toml
-
 # Refuses a global or foreign core.hooksPath; migrates only `.githooks`.
 # Enable the shared Lefthook hooks without changing global Git settings.
 hooks:
