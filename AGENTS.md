@@ -1,7 +1,6 @@
 # Agent instructions
 
-This repository is the public GitHub profile README for `deathpie`. It holds two files: the
-profile text in `README.md` and the project icon in `favicon.svg`. GitHub renders `README.md` on
+This repository is the public GitHub profile README for `deathpie`. Its content is the profile text in `README.md` and the project icon in `favicon.svg`; the other files are the repository skeleton and hook scripts. GitHub renders `README.md` on
 the account's profile page.
 
 ## Layout
